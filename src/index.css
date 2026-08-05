@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+.font-jp {
+  font-family: 'Noto Sans JP', 'Zen Maru Gothic', sans-serif;
+}
+
+.font-jp-serif {
+  font-family: 'Noto Serif JP', serif;
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+/* Custom Sakura Petal Cursor */
+.sakura-cursor, body {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M14 2 C18 6 24 10 24 16 C24 21 19 25 14 26 C9 25 4 21 4 16 C4 10 10 6 14 2 Z' fill='%23F472B6' opacity='0.85' transform='rotate(-25 14 14)'/%3E%3Cpath d='M14 6 C16 9 20 12 20 16 C20 19 17 21 14 22 C11 21 8 19 8 16 C8 12 12 9 14 6 Z' fill='%23FBCFE8' opacity='0.9' transform='rotate(-25 14 14)'/%3E%3Ccircle cx='14' cy='14' r='1.5' fill='%23DB2777'/%3E%3C/svg%3E") 4 4, auto;
+}
+
+button, a, input, select, textarea, [role="button"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 C21 7 28 12 28 19 C28 25 22 29 16 30 C10 29 4 25 4 19 C4 12 11 7 16 2 Z' fill='%23E11D48' opacity='0.95' transform='rotate(-25 16 16)'/%3E%3Cpath d='M16 7 C19 11 23 14 23 19 C23 23 19 25 16 26 C13 25 9 23 9 19 C9 14 13 11 16 7 Z' fill='%23FDA4AF' opacity='0.9' transform='rotate(-25 16 16)'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%239F1239'/%3E%3C/svg%3E") 6 6, pointer;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #FAF7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #E5D5C5;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #D4B8A0;
+}
+
+/* Washi Paper texture subtle pattern */
+.washi-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 213, 197, 0.7);
+  box-shadow: 0 4px 20px -2px rgba(100, 70, 50, 0.04);
+}
+
+.washi-card-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.washi-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px -4px rgba(100, 70, 50, 0.08);
+  border-color: rgba(244, 114, 182, 0.4);
+}
+

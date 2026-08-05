@@ -1,0 +1,6 @@
+{
+  "name": "Road to Japan",
+  "description": "Ứng dụng học viết bảng chữ cái Hiragana, Katakana, luyện viết bảng trắng và lộ trình khóa học tiếng Nhật giao tiếp với phong cách tối giản Nhật Bản, hoa anh đào và núi Phú Sĩ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

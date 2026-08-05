@@ -1,0 +1,253 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and learning progress state",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique user ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the learner",
+          "maxLength": 64
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the learner",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address",
+          "maxLength": 256
+        },
+        "isAdmin": {
+          "type": "boolean",
+          "description": "Whether the user is an admin sensei"
+        },
+        "avatar": {
+          "type": "string",
+          "description": "User avatar emoji or icon identifier",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        },
+        "xp": {
+          "type": "number",
+          "description": "Total experience points earned"
+        },
+        "streak": {
+          "type": "number",
+          "description": "Daily consecutive study streak in days"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "description": "Last study date in YYYY-MM-DD format",
+          "maxLength": 10
+        },
+        "dailyGoalMinutes": {
+          "type": "number",
+          "description": "Daily study goal in minutes"
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "List of completed course lesson IDs"
+        },
+        "currentRoadmapStage": {
+          "type": "number",
+          "description": "Current stage in the learning roadmap"
+        },
+        "customRoadmapNotes": {
+          "type": "string",
+          "description": "Custom sensei feedback or personal roadmap notes",
+          "maxLength": 2000
+        }
+      },
+      "required": ["id", "username", "displayName", "isAdmin", "xp", "streak", "lastStudyDate"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Designated administrator record for sensei management",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email of the admin user",
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "description": "Admin role description",
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Admin creation timestamp"
+        }
+      },
+      "required": ["userId", "email", "role"]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Result of a kana handwriting practice session",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique session ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "ID of the user who completed the practice",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Username of the user",
+          "maxLength": 64
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Epoch timestamp of the session"
+        },
+        "script": {
+          "type": "string",
+          "description": "Script tested (hiragana, katakana, both)",
+          "maxLength": 32
+        },
+        "mode": {
+          "type": "string",
+          "description": "Mode of practice (all, custom)",
+          "maxLength": 32
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Total number of kana characters tested"
+        },
+        "correctCount": {
+          "type": "number",
+          "description": "Number of correct answers"
+        },
+        "wrongCount": {
+          "type": "number",
+          "description": "Number of wrong answers"
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Accuracy percentage (0 - 100)"
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Duration of practice session in seconds"
+        },
+        "usedWhiteboard": {
+          "type": "boolean",
+          "description": "Whether the digital canvas whiteboard was used"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Learner notes for the session",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp"
+        }
+      },
+      "required": ["id", "userId", "username", "timestamp", "script", "mode", "totalQuestions", "correctCount", "wrongCount", "accuracy", "durationSeconds", "usedWhiteboard"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User display and notification preference settings",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "User ID owning these settings",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "showRomaji": {
+          "type": "boolean",
+          "description": "Show romaji reading annotations"
+        },
+        "autoPlayAudio": {
+          "type": "boolean",
+          "description": "Auto play audio pronunciations"
+        },
+        "soundEffects": {
+          "type": "boolean",
+          "description": "Enable interactive sound effects"
+        },
+        "strokeGuideline": {
+          "type": "boolean",
+          "description": "Show stroke order guide overlays"
+        },
+        "reminderEnabled": {
+          "type": "boolean",
+          "description": "Enable daily study reminder"
+        },
+        "reminderTime": {
+          "type": "string",
+          "description": "Reminder time in HH:MM format",
+          "maxLength": 8
+        },
+        "dailyGoalMinutes": {
+          "type": "number",
+          "description": "Daily study goal target in minutes"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp"
+        }
+      },
+      "required": ["userId", "showRomaji", "autoPlayAudio", "soundEffects", "strokeGuideline"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
+      },
+      "description": "User account profiles and Japanese learning metrics"
+    },
+    "/admins/{adminId}": {
+      "schema": {
+        "$ref": "#/entities/Admin"
+      },
+      "description": "System administrator and sensei role mappings"
+    },
+    "/sessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/PracticeSession"
+      },
+      "description": "Kana handwriting practice sessions with scores and metrics"
+    },
+    "/settings/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserSettings"
+      },
+      "description": "Per-user application preferences and reminder configurations"
+    }
+  }
+}

@@ -1,0 +1,173 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------
+    // Global Helper Primitives
+    // -------------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isCurrentUser(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'phnbaominh@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin();
+    }
+
+    // -------------------------------------------------------------
+    // Entity Validation Helpers
+    // -------------------------------------------------------------
+    function isValidUser(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 64 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 128 &&
+             data.isAdmin is bool &&
+             data.xp is number && data.xp >= 0 &&
+             data.streak is number && data.streak >= 0 &&
+             data.lastStudyDate is string && data.lastStudyDate.size() <= 10 &&
+             (!('avatar' in data) || (data.avatar is string && data.avatar.size() <= 16)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 256)) &&
+             (!('dailyGoalMinutes' in data) || (data.dailyGoalMinutes is number && data.dailyGoalMinutes >= 0 && data.dailyGoalMinutes <= 1440)) &&
+             (!('currentRoadmapStage' in data) || (data.currentRoadmapStage is number && data.currentRoadmapStage >= 1 && data.currentRoadmapStage <= 100)) &&
+             (!('customRoadmapNotes' in data) || (data.customRoadmapNotes is string && data.customRoadmapNotes.size() <= 2000)) &&
+             (!('completedLessonIds' in data) || (data.completedLessonIds is list && data.completedLessonIds.size() <= 200));
+    }
+
+    function isValidAdmin(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.email is string && data.email.size() <= 256 &&
+             data.role is string && data.role.size() <= 64;
+    }
+
+    function isValidPracticeSession(data) {
+      return data.id is string && isValidId(data.id) &&
+             data.userId is string && isValidId(data.userId) &&
+             data.username is string && data.username.size() <= 64 &&
+             data.timestamp is number &&
+             data.script is string && data.script.size() <= 32 &&
+             data.mode is string && data.mode.size() <= 32 &&
+             data.totalQuestions is number && data.totalQuestions >= 0 && data.totalQuestions <= 500 &&
+             data.correctCount is number && data.correctCount >= 0 && data.correctCount <= 500 &&
+             data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= 500 &&
+             data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100 &&
+             data.durationSeconds is number && data.durationSeconds >= 0 &&
+             data.usedWhiteboard is bool &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 1000));
+    }
+
+    function isValidUserSettings(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.showRomaji is bool &&
+             data.autoPlayAudio is bool &&
+             data.soundEffects is bool &&
+             data.strokeGuideline is bool &&
+             (!('reminderEnabled' in data) || data.reminderEnabled is bool) &&
+             (!('reminderTime' in data) || (data.reminderTime is string && data.reminderTime.size() <= 8)) &&
+             (!('dailyGoalMinutes' in data) || (data.dailyGoalMinutes is number && data.dailyGoalMinutes >= 0 && data.dailyGoalMinutes <= 1440));
+    }
+
+    // -------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------
+
+    // 1. Users Collection
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                    isValidId(userId) &&
+                    incoming().id == userId &&
+                    (userId == request.auth.uid || isAdmin()) &&
+                    isValidUser(incoming()) &&
+                    // Non-admins cannot create an admin account
+                    (incoming().isAdmin == false || isAdmin());
+
+      allow update: if isSignedIn() &&
+                    isValidId(userId) &&
+                    (userId == request.auth.uid || isAdmin()) &&
+                    isValidUser(incoming()) &&
+                    incoming().id == existing().id &&
+                    // Non-admins cannot escalate privileges to admin
+                    (isAdmin() || incoming().isAdmin == existing().isAdmin);
+
+      allow delete: if isAdmin();
+    }
+
+    // 2. Admins Collection
+    match /admins/{adminId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminId) && isValidAdmin(incoming());
+    }
+
+    // 3. Practice Sessions Collection
+    match /sessions/{sessionId} {
+      allow get: if isSignedIn() &&
+                 isValidId(sessionId) &&
+                 (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+                  (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                    isValidId(sessionId) &&
+                    incoming().id == sessionId &&
+                    incoming().userId == request.auth.uid &&
+                    isValidPracticeSession(incoming());
+
+      allow update: if isAdmin() &&
+                    isValidId(sessionId) &&
+                    incoming().id == existing().id &&
+                    isValidPracticeSession(incoming());
+
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // 4. User Settings Collection
+    match /settings/{userId} {
+      allow get: if isCurrentUser(userId) || isAdmin();
+      allow list: if isCurrentUser(userId) || isAdmin();
+
+      allow create: if isCurrentUser(userId) &&
+                    isValidId(userId) &&
+                    incoming().userId == userId &&
+                    isValidUserSettings(incoming());
+
+      allow update: if (isCurrentUser(userId) || isAdmin()) &&
+                    isValidId(userId) &&
+                    incoming().userId == existing().userId &&
+                    isValidUserSettings(incoming());
+
+      allow delete: if isCurrentUser(userId) || isAdmin();
+    }
+  }
+}
